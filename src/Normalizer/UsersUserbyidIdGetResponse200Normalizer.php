@@ -7,7 +7,6 @@ use Jikan\JikanPHP\Model\UserById;
 use Jikan\JikanPHP\Model\UsersUserbyidIdGetResponse200;
 use Jikan\JikanPHP\Runtime\Normalizer\CheckArray;
 use Jikan\JikanPHP\Runtime\Normalizer\ValidatorTrait;
-use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Serializer\Normalizer\DenormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\DenormalizerAwareTrait;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
@@ -15,148 +14,70 @@ use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
-if (!class_exists(Kernel::class) || (Kernel::MAJOR_VERSION >= 7 || Kernel::MAJOR_VERSION === 6 && Kernel::MINOR_VERSION === 4)) {
-    class UsersUserbyidIdGetResponse200Normalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+class UsersUserbyidIdGetResponse200Normalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+{
+    use DenormalizerAwareTrait;
+    use NormalizerAwareTrait;
+    use CheckArray;
+    use ValidatorTrait;
+
+    public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
     {
-        use DenormalizerAwareTrait;
-        use NormalizerAwareTrait;
-        use CheckArray;
-        use ValidatorTrait;
-
-        public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
-        {
-            return UsersUserbyidIdGetResponse200::class === $type;
-        }
-
-        public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
-        {
-            return is_object($data) && $data instanceof UsersUserbyidIdGetResponse200;
-        }
-
-        public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
-        {
-            if (isset($data['$ref'])) {
-                return new Reference($data['$ref'], $context['document-origin']);
-            }
-
-            if (isset($data['$recursiveRef'])) {
-                return new Reference($data['$recursiveRef'], $context['document-origin']);
-            }
-
-            $usersUserbyidIdGetResponse200 = new UsersUserbyidIdGetResponse200();
-            if (null === $data || !\is_array($data)) {
-                return $usersUserbyidIdGetResponse200;
-            }
-
-            if (\array_key_exists('data', $data)) {
-                $usersUserbyidIdGetResponse200->setData($this->denormalizer->denormalize($data['data'], UserById::class, 'json', $context));
-                unset($data['data']);
-            }
-
-            foreach ($data as $key => $value) {
-                if (preg_match('#.*#', (string) $key)) {
-                    $usersUserbyidIdGetResponse200[$key] = $value;
-                }
-            }
-
-            return $usersUserbyidIdGetResponse200;
-        }
-
-        public function normalize(mixed $object, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
-        {
-            $data = [];
-            if ($object->isInitialized('data') && null !== $object->getData()) {
-                $data['data'] = $this->normalizer->normalize($object->getData(), 'json', $context);
-            }
-
-            foreach ($object as $key => $value) {
-                if (preg_match('#.*#', (string) $key)) {
-                    $data[$key] = $value;
-                }
-            }
-
-            return $data;
-        }
-
-        public function getSupportedTypes(?string $format = null): array
-        {
-            return [UsersUserbyidIdGetResponse200::class => false];
-        }
+        return UsersUserbyidIdGetResponse200::class === $type;
     }
-} else {
-    class UsersUserbyidIdGetResponse200Normalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+
+    public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
     {
-        use DenormalizerAwareTrait;
-        use NormalizerAwareTrait;
-        use CheckArray;
-        use ValidatorTrait;
+        return is_object($data) && $data instanceof UsersUserbyidIdGetResponse200;
+    }
 
-        public function supportsDenormalization($data, $type, ?string $format = null, array $context = []): bool
-        {
-            return UsersUserbyidIdGetResponse200::class === $type;
+    public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
+    {
+        if (isset($data['$ref'])) {
+            return new Reference($data['$ref'], $context['document-origin']);
         }
 
-        public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
-        {
-            return is_object($data) && $data instanceof UsersUserbyidIdGetResponse200;
+        if (isset($data['$recursiveRef'])) {
+            return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
 
-        /**
-         * @param null|mixed $format
-         */
-        public function denormalize($data, $type, $format = null, array $context = []): Reference|UsersUserbyidIdGetResponse200
-        {
-            if (isset($data['$ref'])) {
-                return new Reference($data['$ref'], $context['document-origin']);
-            }
-
-            if (isset($data['$recursiveRef'])) {
-                return new Reference($data['$recursiveRef'], $context['document-origin']);
-            }
-
-            $usersUserbyidIdGetResponse200 = new UsersUserbyidIdGetResponse200();
-            if (null === $data || !\is_array($data)) {
-                return $usersUserbyidIdGetResponse200;
-            }
-
-            if (\array_key_exists('data', $data)) {
-                $usersUserbyidIdGetResponse200->setData($this->denormalizer->denormalize($data['data'], UserById::class, 'json', $context));
-                unset($data['data']);
-            }
-
-            foreach ($data as $key => $value) {
-                if (preg_match('#.*#', (string) $key)) {
-                    $usersUserbyidIdGetResponse200[$key] = $value;
-                }
-            }
-
+        $usersUserbyidIdGetResponse200 = new UsersUserbyidIdGetResponse200();
+        if (null === $data || !\is_array($data)) {
             return $usersUserbyidIdGetResponse200;
         }
 
-        /**
-         * @param null|mixed $format
-         *
-         * @return array|string|int|float|bool|\ArrayObject|null
-         */
-        public function normalize($object, $format = null, array $context = [])
-        {
-            $data = [];
-            if ($object->isInitialized('data') && null !== $object->getData()) {
-                $data['data'] = $this->normalizer->normalize($object->getData(), 'json', $context);
-            }
-
-            foreach ($object as $key => $value) {
-                if (preg_match('#.*#', (string) $key)) {
-                    $data[$key] = $value;
-                }
-            }
-
-            return $data;
+        if (\array_key_exists('data', $data)) {
+            $usersUserbyidIdGetResponse200->setData($this->denormalizer->denormalize($data['data'], UserById::class, 'json', $context));
+            unset($data['data']);
         }
 
-        public function getSupportedTypes(?string $format = null): array
-        {
-            return [UsersUserbyidIdGetResponse200::class => false];
+        foreach ($data as $key => $value) {
+            if (preg_match('#.*#', (string) $key)) {
+                $usersUserbyidIdGetResponse200[$key] = $value;
+            }
         }
+
+        return $usersUserbyidIdGetResponse200;
+    }
+
+    public function normalize(mixed $object, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
+    {
+        $data = [];
+        if ($object->isInitialized('data') && null !== $object->getData()) {
+            $data['data'] = $this->normalizer->normalize($object->getData(), 'json', $context);
+        }
+
+        foreach ($object as $key => $value) {
+            if (preg_match('#.*#', (string) $key)) {
+                $data[$key] = $value;
+            }
+        }
+
+        return $data;
+    }
+
+    public function getSupportedTypes(?string $format = null): array
+    {
+        return [UsersUserbyidIdGetResponse200::class => false];
     }
 }

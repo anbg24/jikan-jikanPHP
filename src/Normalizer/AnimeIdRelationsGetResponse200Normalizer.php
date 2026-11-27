@@ -7,7 +7,6 @@ use Jikan\JikanPHP\Model\AnimeIdRelationsGetResponse200;
 use Jikan\JikanPHP\Model\Relation;
 use Jikan\JikanPHP\Runtime\Normalizer\CheckArray;
 use Jikan\JikanPHP\Runtime\Normalizer\ValidatorTrait;
-use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Serializer\Normalizer\DenormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\DenormalizerAwareTrait;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
@@ -15,168 +14,80 @@ use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
-if (!class_exists(Kernel::class) || (Kernel::MAJOR_VERSION >= 7 || Kernel::MAJOR_VERSION === 6 && Kernel::MINOR_VERSION === 4)) {
-    class AnimeIdRelationsGetResponse200Normalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+class AnimeIdRelationsGetResponse200Normalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+{
+    use DenormalizerAwareTrait;
+    use NormalizerAwareTrait;
+    use CheckArray;
+    use ValidatorTrait;
+
+    public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
     {
-        use DenormalizerAwareTrait;
-        use NormalizerAwareTrait;
-        use CheckArray;
-        use ValidatorTrait;
-
-        public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
-        {
-            return AnimeIdRelationsGetResponse200::class === $type;
-        }
-
-        public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
-        {
-            return is_object($data) && $data instanceof AnimeIdRelationsGetResponse200;
-        }
-
-        public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
-        {
-            if (isset($data['$ref'])) {
-                return new Reference($data['$ref'], $context['document-origin']);
-            }
-
-            if (isset($data['$recursiveRef'])) {
-                return new Reference($data['$recursiveRef'], $context['document-origin']);
-            }
-
-            $animeIdRelationsGetResponse200 = new AnimeIdRelationsGetResponse200();
-            if (null === $data || !\is_array($data)) {
-                return $animeIdRelationsGetResponse200;
-            }
-
-            if (\array_key_exists('data', $data)) {
-                $values = [];
-                foreach ($data['data'] as $value) {
-                    $values[] = $this->denormalizer->denormalize($value, Relation::class, 'json', $context);
-                }
-
-                $animeIdRelationsGetResponse200->setData($values);
-                unset($data['data']);
-            }
-
-            foreach ($data as $key => $value_1) {
-                if (preg_match('#.*#', (string) $key)) {
-                    $animeIdRelationsGetResponse200[$key] = $value_1;
-                }
-            }
-
-            return $animeIdRelationsGetResponse200;
-        }
-
-        public function normalize(mixed $object, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
-        {
-            $data = [];
-            if ($object->isInitialized('data') && null !== $object->getData()) {
-                $values = [];
-                foreach ($object->getData() as $value) {
-                    $values[] = $this->normalizer->normalize($value, 'json', $context);
-                }
-
-                $data['data'] = $values;
-            }
-
-            foreach ($object as $key => $value_1) {
-                if (preg_match('#.*#', (string) $key)) {
-                    $data[$key] = $value_1;
-                }
-            }
-
-            return $data;
-        }
-
-        public function getSupportedTypes(?string $format = null): array
-        {
-            return [AnimeIdRelationsGetResponse200::class => false];
-        }
+        return AnimeIdRelationsGetResponse200::class === $type;
     }
-} else {
-    class AnimeIdRelationsGetResponse200Normalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+
+    public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
     {
-        use DenormalizerAwareTrait;
-        use NormalizerAwareTrait;
-        use CheckArray;
-        use ValidatorTrait;
+        return is_object($data) && $data instanceof AnimeIdRelationsGetResponse200;
+    }
 
-        public function supportsDenormalization($data, $type, ?string $format = null, array $context = []): bool
-        {
-            return AnimeIdRelationsGetResponse200::class === $type;
+    public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
+    {
+        if (isset($data['$ref'])) {
+            return new Reference($data['$ref'], $context['document-origin']);
         }
 
-        public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
-        {
-            return is_object($data) && $data instanceof AnimeIdRelationsGetResponse200;
+        if (isset($data['$recursiveRef'])) {
+            return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
 
-        /**
-         * @param null|mixed $format
-         */
-        public function denormalize($data, $type, $format = null, array $context = []): Reference|AnimeIdRelationsGetResponse200
-        {
-            if (isset($data['$ref'])) {
-                return new Reference($data['$ref'], $context['document-origin']);
-            }
-
-            if (isset($data['$recursiveRef'])) {
-                return new Reference($data['$recursiveRef'], $context['document-origin']);
-            }
-
-            $animeIdRelationsGetResponse200 = new AnimeIdRelationsGetResponse200();
-            if (null === $data || !\is_array($data)) {
-                return $animeIdRelationsGetResponse200;
-            }
-
-            if (\array_key_exists('data', $data)) {
-                $values = [];
-                foreach ($data['data'] as $value) {
-                    $values[] = $this->denormalizer->denormalize($value, Relation::class, 'json', $context);
-                }
-
-                $animeIdRelationsGetResponse200->setData($values);
-                unset($data['data']);
-            }
-
-            foreach ($data as $key => $value_1) {
-                if (preg_match('#.*#', (string) $key)) {
-                    $animeIdRelationsGetResponse200[$key] = $value_1;
-                }
-            }
-
+        $animeIdRelationsGetResponse200 = new AnimeIdRelationsGetResponse200();
+        if (null === $data || !\is_array($data)) {
             return $animeIdRelationsGetResponse200;
         }
 
-        /**
-         * @param null|mixed $format
-         *
-         * @return array|string|int|float|bool|\ArrayObject|null
-         */
-        public function normalize($object, $format = null, array $context = [])
-        {
-            $data = [];
-            if ($object->isInitialized('data') && null !== $object->getData()) {
-                $values = [];
-                foreach ($object->getData() as $value) {
-                    $values[] = $this->normalizer->normalize($value, 'json', $context);
-                }
-
-                $data['data'] = $values;
+        if (\array_key_exists('data', $data)) {
+            $values = [];
+            foreach ($data['data'] as $value) {
+                $values[] = $this->denormalizer->denormalize($value, Relation::class, 'json', $context);
             }
 
-            foreach ($object as $key => $value_1) {
-                if (preg_match('#.*#', (string) $key)) {
-                    $data[$key] = $value_1;
-                }
+            $animeIdRelationsGetResponse200->setData($values);
+            unset($data['data']);
+        }
+
+        foreach ($data as $key => $value_1) {
+            if (preg_match('#.*#', (string) $key)) {
+                $animeIdRelationsGetResponse200[$key] = $value_1;
+            }
+        }
+
+        return $animeIdRelationsGetResponse200;
+    }
+
+    public function normalize(mixed $object, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
+    {
+        $data = [];
+        if ($object->isInitialized('data') && null !== $object->getData()) {
+            $values = [];
+            foreach ($object->getData() as $value) {
+                $values[] = $this->normalizer->normalize($value, 'json', $context);
             }
 
-            return $data;
+            $data['data'] = $values;
         }
 
-        public function getSupportedTypes(?string $format = null): array
-        {
-            return [AnimeIdRelationsGetResponse200::class => false];
+        foreach ($object as $key => $value_1) {
+            if (preg_match('#.*#', (string) $key)) {
+                $data[$key] = $value_1;
+            }
         }
+
+        return $data;
+    }
+
+    public function getSupportedTypes(?string $format = null): array
+    {
+        return [AnimeIdRelationsGetResponse200::class => false];
     }
 }

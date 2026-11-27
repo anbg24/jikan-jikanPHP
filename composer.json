@@ -8,7 +8,8 @@
     "require": {
         "php": "^8",
         "ext-json": "*",
-        "jane-php/open-api-runtime": "^7.3"
+        "jane-php/open-api-runtime": "^7.3",
+        "symfony/serializer": "^6.4 || ^7.0"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.11",
@@ -47,7 +48,8 @@
             "php config/post-generate.php",
             "php vendor/bin/php-cs-fixer -q --allow-risky=yes --config=config/.php-cs-fixer.dist.php fix",
             "php vendor/bin/rector --no-diffs --clear-cache --config=config/rector.php",
-            "php vendor/bin/php-cs-fixer -q --allow-risky=yes --config=config/.php-cs-fixer.dist.php fix"
+            "php vendor/bin/php-cs-fixer -q --allow-risky=yes --config=config/.php-cs-fixer.dist.php fix",
+            "php config/remove-kernel-version-check.php"
         ]
     }
 }

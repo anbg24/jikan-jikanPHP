@@ -7,7 +7,6 @@ use Jikan\JikanPHP\Model\MangaStatisticsData;
 use Jikan\JikanPHP\Model\MangaStatisticsDataScoresItem;
 use Jikan\JikanPHP\Runtime\Normalizer\CheckArray;
 use Jikan\JikanPHP\Runtime\Normalizer\ValidatorTrait;
-use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Serializer\Normalizer\DenormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\DenormalizerAwareTrait;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
@@ -15,276 +14,134 @@ use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
-if (!class_exists(Kernel::class) || (Kernel::MAJOR_VERSION >= 7 || Kernel::MAJOR_VERSION === 6 && Kernel::MINOR_VERSION === 4)) {
-    class MangaStatisticsDataNormalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+class MangaStatisticsDataNormalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+{
+    use DenormalizerAwareTrait;
+    use NormalizerAwareTrait;
+    use CheckArray;
+    use ValidatorTrait;
+
+    public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
     {
-        use DenormalizerAwareTrait;
-        use NormalizerAwareTrait;
-        use CheckArray;
-        use ValidatorTrait;
-
-        public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
-        {
-            return MangaStatisticsData::class === $type;
-        }
-
-        public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
-        {
-            return is_object($data) && $data instanceof MangaStatisticsData;
-        }
-
-        public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
-        {
-            if (isset($data['$ref'])) {
-                return new Reference($data['$ref'], $context['document-origin']);
-            }
-
-            if (isset($data['$recursiveRef'])) {
-                return new Reference($data['$recursiveRef'], $context['document-origin']);
-            }
-
-            $mangaStatisticsData = new MangaStatisticsData();
-            if (null === $data || !\is_array($data)) {
-                return $mangaStatisticsData;
-            }
-
-            if (\array_key_exists('reading', $data)) {
-                $mangaStatisticsData->setReading($data['reading']);
-                unset($data['reading']);
-            }
-
-            if (\array_key_exists('completed', $data)) {
-                $mangaStatisticsData->setCompleted($data['completed']);
-                unset($data['completed']);
-            }
-
-            if (\array_key_exists('on_hold', $data)) {
-                $mangaStatisticsData->setOnHold($data['on_hold']);
-                unset($data['on_hold']);
-            }
-
-            if (\array_key_exists('dropped', $data)) {
-                $mangaStatisticsData->setDropped($data['dropped']);
-                unset($data['dropped']);
-            }
-
-            if (\array_key_exists('plan_to_read', $data)) {
-                $mangaStatisticsData->setPlanToRead($data['plan_to_read']);
-                unset($data['plan_to_read']);
-            }
-
-            if (\array_key_exists('total', $data)) {
-                $mangaStatisticsData->setTotal($data['total']);
-                unset($data['total']);
-            }
-
-            if (\array_key_exists('scores', $data)) {
-                $values = [];
-                foreach ($data['scores'] as $value) {
-                    $values[] = $this->denormalizer->denormalize($value, MangaStatisticsDataScoresItem::class, 'json', $context);
-                }
-
-                $mangaStatisticsData->setScores($values);
-                unset($data['scores']);
-            }
-
-            foreach ($data as $key => $value_1) {
-                if (preg_match('#.*#', (string) $key)) {
-                    $mangaStatisticsData[$key] = $value_1;
-                }
-            }
-
-            return $mangaStatisticsData;
-        }
-
-        public function normalize(mixed $object, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
-        {
-            $data = [];
-            if ($object->isInitialized('reading') && null !== $object->getReading()) {
-                $data['reading'] = $object->getReading();
-            }
-
-            if ($object->isInitialized('completed') && null !== $object->getCompleted()) {
-                $data['completed'] = $object->getCompleted();
-            }
-
-            if ($object->isInitialized('onHold') && null !== $object->getOnHold()) {
-                $data['on_hold'] = $object->getOnHold();
-            }
-
-            if ($object->isInitialized('dropped') && null !== $object->getDropped()) {
-                $data['dropped'] = $object->getDropped();
-            }
-
-            if ($object->isInitialized('planToRead') && null !== $object->getPlanToRead()) {
-                $data['plan_to_read'] = $object->getPlanToRead();
-            }
-
-            if ($object->isInitialized('total') && null !== $object->getTotal()) {
-                $data['total'] = $object->getTotal();
-            }
-
-            if ($object->isInitialized('scores') && null !== $object->getScores()) {
-                $values = [];
-                foreach ($object->getScores() as $score) {
-                    $values[] = $this->normalizer->normalize($score, 'json', $context);
-                }
-
-                $data['scores'] = $values;
-            }
-
-            foreach ($object as $key => $value_1) {
-                if (preg_match('#.*#', (string) $key)) {
-                    $data[$key] = $value_1;
-                }
-            }
-
-            return $data;
-        }
-
-        public function getSupportedTypes(?string $format = null): array
-        {
-            return [MangaStatisticsData::class => false];
-        }
+        return MangaStatisticsData::class === $type;
     }
-} else {
-    class MangaStatisticsDataNormalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+
+    public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
     {
-        use DenormalizerAwareTrait;
-        use NormalizerAwareTrait;
-        use CheckArray;
-        use ValidatorTrait;
+        return is_object($data) && $data instanceof MangaStatisticsData;
+    }
 
-        public function supportsDenormalization($data, $type, ?string $format = null, array $context = []): bool
-        {
-            return MangaStatisticsData::class === $type;
+    public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
+    {
+        if (isset($data['$ref'])) {
+            return new Reference($data['$ref'], $context['document-origin']);
         }
 
-        public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
-        {
-            return is_object($data) && $data instanceof MangaStatisticsData;
+        if (isset($data['$recursiveRef'])) {
+            return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
 
-        /**
-         * @param null|mixed $format
-         */
-        public function denormalize($data, $type, $format = null, array $context = []): Reference|MangaStatisticsData
-        {
-            if (isset($data['$ref'])) {
-                return new Reference($data['$ref'], $context['document-origin']);
-            }
-
-            if (isset($data['$recursiveRef'])) {
-                return new Reference($data['$recursiveRef'], $context['document-origin']);
-            }
-
-            $mangaStatisticsData = new MangaStatisticsData();
-            if (null === $data || !\is_array($data)) {
-                return $mangaStatisticsData;
-            }
-
-            if (\array_key_exists('reading', $data)) {
-                $mangaStatisticsData->setReading($data['reading']);
-                unset($data['reading']);
-            }
-
-            if (\array_key_exists('completed', $data)) {
-                $mangaStatisticsData->setCompleted($data['completed']);
-                unset($data['completed']);
-            }
-
-            if (\array_key_exists('on_hold', $data)) {
-                $mangaStatisticsData->setOnHold($data['on_hold']);
-                unset($data['on_hold']);
-            }
-
-            if (\array_key_exists('dropped', $data)) {
-                $mangaStatisticsData->setDropped($data['dropped']);
-                unset($data['dropped']);
-            }
-
-            if (\array_key_exists('plan_to_read', $data)) {
-                $mangaStatisticsData->setPlanToRead($data['plan_to_read']);
-                unset($data['plan_to_read']);
-            }
-
-            if (\array_key_exists('total', $data)) {
-                $mangaStatisticsData->setTotal($data['total']);
-                unset($data['total']);
-            }
-
-            if (\array_key_exists('scores', $data)) {
-                $values = [];
-                foreach ($data['scores'] as $value) {
-                    $values[] = $this->denormalizer->denormalize($value, MangaStatisticsDataScoresItem::class, 'json', $context);
-                }
-
-                $mangaStatisticsData->setScores($values);
-                unset($data['scores']);
-            }
-
-            foreach ($data as $key => $value_1) {
-                if (preg_match('#.*#', (string) $key)) {
-                    $mangaStatisticsData[$key] = $value_1;
-                }
-            }
-
+        $mangaStatisticsData = new MangaStatisticsData();
+        if (null === $data || !\is_array($data)) {
             return $mangaStatisticsData;
         }
 
-        /**
-         * @param null|mixed $format
-         *
-         * @return array|string|int|float|bool|\ArrayObject|null
-         */
-        public function normalize($object, $format = null, array $context = [])
-        {
-            $data = [];
-            if ($object->isInitialized('reading') && null !== $object->getReading()) {
-                $data['reading'] = $object->getReading();
-            }
-
-            if ($object->isInitialized('completed') && null !== $object->getCompleted()) {
-                $data['completed'] = $object->getCompleted();
-            }
-
-            if ($object->isInitialized('onHold') && null !== $object->getOnHold()) {
-                $data['on_hold'] = $object->getOnHold();
-            }
-
-            if ($object->isInitialized('dropped') && null !== $object->getDropped()) {
-                $data['dropped'] = $object->getDropped();
-            }
-
-            if ($object->isInitialized('planToRead') && null !== $object->getPlanToRead()) {
-                $data['plan_to_read'] = $object->getPlanToRead();
-            }
-
-            if ($object->isInitialized('total') && null !== $object->getTotal()) {
-                $data['total'] = $object->getTotal();
-            }
-
-            if ($object->isInitialized('scores') && null !== $object->getScores()) {
-                $values = [];
-                foreach ($object->getScores() as $score) {
-                    $values[] = $this->normalizer->normalize($score, 'json', $context);
-                }
-
-                $data['scores'] = $values;
-            }
-
-            foreach ($object as $key => $value_1) {
-                if (preg_match('#.*#', (string) $key)) {
-                    $data[$key] = $value_1;
-                }
-            }
-
-            return $data;
+        if (\array_key_exists('reading', $data)) {
+            $mangaStatisticsData->setReading($data['reading']);
+            unset($data['reading']);
         }
 
-        public function getSupportedTypes(?string $format = null): array
-        {
-            return [MangaStatisticsData::class => false];
+        if (\array_key_exists('completed', $data)) {
+            $mangaStatisticsData->setCompleted($data['completed']);
+            unset($data['completed']);
         }
+
+        if (\array_key_exists('on_hold', $data)) {
+            $mangaStatisticsData->setOnHold($data['on_hold']);
+            unset($data['on_hold']);
+        }
+
+        if (\array_key_exists('dropped', $data)) {
+            $mangaStatisticsData->setDropped($data['dropped']);
+            unset($data['dropped']);
+        }
+
+        if (\array_key_exists('plan_to_read', $data)) {
+            $mangaStatisticsData->setPlanToRead($data['plan_to_read']);
+            unset($data['plan_to_read']);
+        }
+
+        if (\array_key_exists('total', $data)) {
+            $mangaStatisticsData->setTotal($data['total']);
+            unset($data['total']);
+        }
+
+        if (\array_key_exists('scores', $data)) {
+            $values = [];
+            foreach ($data['scores'] as $value) {
+                $values[] = $this->denormalizer->denormalize($value, MangaStatisticsDataScoresItem::class, 'json', $context);
+            }
+
+            $mangaStatisticsData->setScores($values);
+            unset($data['scores']);
+        }
+
+        foreach ($data as $key => $value_1) {
+            if (preg_match('#.*#', (string) $key)) {
+                $mangaStatisticsData[$key] = $value_1;
+            }
+        }
+
+        return $mangaStatisticsData;
+    }
+
+    public function normalize(mixed $object, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
+    {
+        $data = [];
+        if ($object->isInitialized('reading') && null !== $object->getReading()) {
+            $data['reading'] = $object->getReading();
+        }
+
+        if ($object->isInitialized('completed') && null !== $object->getCompleted()) {
+            $data['completed'] = $object->getCompleted();
+        }
+
+        if ($object->isInitialized('onHold') && null !== $object->getOnHold()) {
+            $data['on_hold'] = $object->getOnHold();
+        }
+
+        if ($object->isInitialized('dropped') && null !== $object->getDropped()) {
+            $data['dropped'] = $object->getDropped();
+        }
+
+        if ($object->isInitialized('planToRead') && null !== $object->getPlanToRead()) {
+            $data['plan_to_read'] = $object->getPlanToRead();
+        }
+
+        if ($object->isInitialized('total') && null !== $object->getTotal()) {
+            $data['total'] = $object->getTotal();
+        }
+
+        if ($object->isInitialized('scores') && null !== $object->getScores()) {
+            $values = [];
+            foreach ($object->getScores() as $score) {
+                $values[] = $this->normalizer->normalize($score, 'json', $context);
+            }
+
+            $data['scores'] = $values;
+        }
+
+        foreach ($object as $key => $value_1) {
+            if (preg_match('#.*#', (string) $key)) {
+                $data[$key] = $value_1;
+            }
+        }
+
+        return $data;
+    }
+
+    public function getSupportedTypes(?string $format = null): array
+    {
+        return [MangaStatisticsData::class => false];
     }
 }
